@@ -27,7 +27,9 @@ Ordner waehlen ("Durchsuchen") oder den aktuellen oeffnen ("Oeffnen").
 OPTIONEN
 --------
 - Qualitaet: Beste / 320 / 256 / 192 / 128 kbps.
-- "Ganze Playlist": laedt bei Playlist-Links alle Titel.
+- Playlists: Einfach einen Playlist-Link einfuegen - alle Titel werden
+  automatisch geladen. Die Checkbox "Ganze Playlist" erzwingt das auch bei
+  einzelnen Video-Links, die Teil einer Playlist sind (watch?v=...&list=...).
 - "Cover + Titel einbetten": Vorschaubild und Metadaten in die MP3.
 
 DATEIEN IN DIESEM ORDNER

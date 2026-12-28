@@ -134,7 +134,7 @@ $btnAdd.FlatStyle = 'Flat'
 $form.Controls.Add($btnAdd)
 
 $hint = New-Object Windows.Forms.Label
-$hint.Text = 'Tipp: Enter druecken startet den Download sofort. Weitere Links kannst du waehrenddessen nachlegen.'
+$hint.Text = 'Tipp: Enter laedt sofort. Playlist-Link = automatisch alle Titel. Weitere Links kannst du nachlegen.'
 $hint.ForeColor = [Drawing.Color]::Gray
 $hint.Location = New-Object Drawing.Point(15, 140)
 $hint.Size = New-Object Drawing.Size(595, 18)
@@ -251,8 +251,17 @@ function Download-One($url) {
         '--ffmpeg-location', $bin, '--newline', '--no-mtime', '--embed-metadata',
         '-o', (Join-Path $out '%(title)s.%(ext)s')
     )
-    if ($chkThumb.Checked)    { $a += '--embed-thumbnail' }
-    if ($chkPlaylist.Checked) { $a += '--yes-playlist' } else { $a += '--no-playlist' }
+    if ($chkThumb.Checked) { $a += '--embed-thumbnail' }
+    # Playlist-Logik: Ein reiner Playlist-Link (youtube.com/playlist?list=... oder
+    # ein Kanal/Mix) wird automatisch komplett geladen. Bei einem einzelnen
+    # Video-Link, der zufaellig Teil einer Playlist ist (watch?v=...&list=...),
+    # nur den einen Titel - ausser die Checkbox "Ganze Playlist" ist gesetzt.
+    $istPlaylistLink = ($url -match '/playlist\?') -or ($url -match '[?&]list=') -and ($url -notmatch '[?&]v=')
+    if ($chkPlaylist.Checked -or $istPlaylistLink) {
+        $a += '--yes-playlist'
+    } else {
+        $a += '--no-playlist'
+    }
     $a += $url
 
     Log ''
