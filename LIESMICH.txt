@@ -1,0 +1,62 @@
+YouTube MP3 Downloader
+======================
+
+STARTEN
+-------
+Doppelklick auf das Desktop-Symbol "YouTube MP3 Downloader"
+(oder direkt auf "YouTube-MP3-Downloader.exe").
+
+Beim allerersten Start laedt das Programm einmalig yt-dlp und ffmpeg
+in den Unterordner "bin" (ca. 1 Minute). Danach geht es sofort.
+
+SO BENUTZT DU ES
+----------------
+1. YouTube-Link in das Feld einfuegen.
+2. Enter druecken (oder auf "Hinzufuegen" klicken).
+   -> Der Titel wird sofort als MP3 heruntergeladen und landet direkt
+      im Zielordner.
+3. Weitere Links kannst du sofort nachlegen - sie kommen in eine
+   Warteschlange und werden nacheinander abgearbeitet.
+
+ZIELORDNER
+----------
+Standard ist der Ordner "Radio-Musik" in deiner Musik-Bibliothek
+(Eigene Musik\Radio-Musik). Oben kannst du jederzeit einen anderen
+Ordner waehlen ("Durchsuchen") oder den aktuellen oeffnen ("Oeffnen").
+
+OPTIONEN
+--------
+- Qualitaet: Beste / 320 / 256 / 192 / 128 kbps.
+- "Ganze Playlist": laedt bei Playlist-Links alle Titel.
+- "Cover + Titel einbetten": Vorschaubild und Metadaten in die MP3.
+
+DATEIEN IN DIESEM ORDNER
+------------------------
+- YouTube-MP3-Downloader.exe  -> das Programm (Doppelklick)
+- YouTube-zu-MP3.ps1          -> Quelltext (falls du etwas aendern willst)
+- Start.bat                   -> alternativer Start ueber PowerShell
+- bin\                        -> yt-dlp.exe, ffmpeg.exe, deno.exe (automatisch)
+
+Wichtig: Die Desktop-Verknuepfung zeigt auf den aktuellen Speicherort
+der .exe. Wenn du diesen Ordner spaeter verschiebst, ziehe die .exe
+einfach neu auf den Desktop (Rechtsklick -> Verknuepfung erstellen).
+
+FALLS WINDOWS WARNT
+-------------------
+Beim ersten Start kann SmartScreen warnen ("Windows hat den Start
+geschuetzt"). Auf "Weitere Informationen" -> "Trotzdem ausfuehren".
+Das ist die Standardwarnung fuer selbst erstellte Programme.
+
+HINWEIS (Spotify)
+-----------------
+Spotify-Links funktionieren NICHT: Spotify ist DRM-geschuetzt. Nur
+YouTube (und viele aehnliche Seiten, die yt-dlp unterstuetzt).
+
+RECHTLICHES
+-----------
+Lade nur Inhalte herunter, an denen du die Rechte hast bzw. deren
+Nutzung erlaubt ist. Das Herunterladen von YouTube-Inhalten kann je
+nach Inhalt gegen die YouTube-Nutzungsbedingungen verstossen - die
+Verantwortung liegt bei dir.
+
+Verwendete Open-Source-Tools: yt-dlp (Unlicense), ffmpeg (GPL).

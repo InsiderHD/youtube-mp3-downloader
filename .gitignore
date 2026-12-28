@@ -1,0 +1,6 @@
+# Automatisch heruntergeladene Tools (yt-dlp, ffmpeg, deno)
+bin/
+
+# Heruntergeladene Musik
+*.mp3
+Radio-Musik/
