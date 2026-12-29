@@ -124,7 +124,7 @@ $txtUrl.Anchor = 'Top,Left,Right'
 $form.Controls.Add($txtUrl)
 
 $btnAdd = New-Object Windows.Forms.Button
-$btnAdd.Text = 'Hinzufuegen'
+$btnAdd.Text = 'Herunterladen'
 $btnAdd.Location = New-Object Drawing.Point(498, 106)
 $btnAdd.Size = New-Object Drawing.Size(112, 30)
 $btnAdd.Anchor = 'Top,Right'
@@ -281,7 +281,8 @@ function Process-Queue {
             $url = $script:queue.Dequeue()
             Download-One $url | Out-Null
         }
-        Set-Status 'Bereit. Alle Downloads fertig.'
+        Set-Status 'Fertig! Alle Downloads abgeschlossen.'
+        try { [System.Media.SystemSounds]::Asterisk.Play() } catch {}
     }
     catch {
         Log "FEHLER: $($_.Exception.Message)"
@@ -338,4 +339,14 @@ $txtUrl.Add_KeyDown({
 })
 
 # ---------------------------------------------------------------- Start
+# Komfort: Liegt beim Start ein YouTube-Link in der Zwischenablage, direkt
+# ins Eingabefeld uebernehmen - dann reicht ein Klick auf "Herunterladen".
+try {
+    $clip = [Windows.Forms.Clipboard]::GetText()
+    if ($clip -and ($clip -match 'youtube\.com|youtu\.be')) {
+        $txtUrl.Text = $clip.Trim()
+        $txtUrl.SelectionStart = $txtUrl.Text.Length
+    }
+} catch {}
+$form.Add_Shown({ $txtUrl.Focus() })
 [void]$form.ShowDialog()

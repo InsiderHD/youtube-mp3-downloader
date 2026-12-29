@@ -12,10 +12,18 @@ automatisch in den Unterordner `bin`.
 
 ## Starten
 
-**Variante A – ohne .exe:** Doppelklick auf `Start.bat`.
+**Empfohlen:** Doppelklick auf `Start.bat`. Das führt den PowerShell-Quelltext
+direkt aus – nichts zu installieren, und **keine Antivirus-Fehlalarme**.
 
-**Variante B – als .exe:** `YouTube-zu-MP3.ps1` mit [ps2exe](https://github.com/MScholtes/PS2EXE)
-zu einer `.exe` kompilieren:
+> ℹ️ **Warum liegt keine `.exe` im Repo?** Aus PowerShell kompilierte
+> `.exe`-Dateien (z. B. via ps2exe) lösen bei **Windows Defender** und anderen
+> Virenscannern häufig einen **Fehlalarm** aus – diese „Skript-in-.exe"-Technik
+> wird auch von Malware genutzt, der Scanner kann es nicht unterscheiden. Der
+> Quelltext hier ist transparent einsehbar und läuft über `Start.bat` ohne
+> Warnung. Wer trotzdem eine `.exe` möchte, baut sie lokal selbst:
+
+**Optional – eigene `.exe` bauen:** `YouTube-zu-MP3.ps1` mit [ps2exe](https://github.com/MScholtes/PS2EXE)
+kompilieren:
 
 ```powershell
 Install-Module ps2exe -Scope CurrentUser
@@ -42,8 +50,10 @@ Standard ist `Eigene Musik\Radio-Musik`. In der Oberfläche jederzeit änderbar.
 
 ## Hinweise
 
-- **SmartScreen:** Beim ersten Start einer selbst erstellten `.exe` kann Windows
-  warnen → „Weitere Informationen" → „Trotzdem ausführen".
+- **Virenscanner-Fehlalarm:** Eine selbst gebaute `.exe` wird von Windows
+  Defender u. ä. oft fälschlich beanstandet (siehe oben). Deshalb am besten
+  `Start.bat` nutzen. Bei einer eigenen `.exe` ggf. „Weitere Informationen" →
+  „Trotzdem ausführen" bzw. eine Ausnahme im Virenscanner setzen.
 - **Spotify-Links funktionieren nicht** – Spotify ist DRM-geschützt. Unterstützt
   werden YouTube und die vielen weiteren von yt-dlp abgedeckten Seiten.
 

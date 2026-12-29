@@ -3,8 +3,8 @@ YouTube MP3 Downloader
 
 STARTEN
 -------
-Doppelklick auf das Desktop-Symbol "YouTube MP3 Downloader"
-(oder direkt auf "YouTube-MP3-Downloader.exe").
+Doppelklick auf "Start.bat" (empfohlen - laeuft ohne Virenscanner-Warnung).
+Wer sich selbst eine .exe gebaut hat, kann auch das Desktop-Symbol nutzen.
 
 Beim allerersten Start laedt das Programm einmalig yt-dlp und ffmpeg
 in den Unterordner "bin" (ca. 1 Minute). Danach geht es sofort.
@@ -34,9 +34,9 @@ OPTIONEN
 
 DATEIEN IN DIESEM ORDNER
 ------------------------
-- YouTube-MP3-Downloader.exe  -> das Programm (Doppelklick)
-- YouTube-zu-MP3.ps1          -> Quelltext (falls du etwas aendern willst)
-- Start.bat                   -> alternativer Start ueber PowerShell
+- Start.bat                   -> Programm starten (empfohlen, Doppelklick)
+- YouTube-zu-MP3.ps1          -> das eigentliche Programm (Quelltext)
+- YouTube-MP3-Downloader.exe  -> optional, nur falls selbst gebaut (nicht im Repo)
 - bin\                        -> yt-dlp.exe, ffmpeg.exe, deno.exe (automatisch)
 
 Wichtig: Die Desktop-Verknuepfung zeigt auf den aktuellen Speicherort

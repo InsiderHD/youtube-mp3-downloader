@@ -4,3 +4,7 @@ bin/
 # Heruntergeladene Musik
 *.mp3
 Radio-Musik/
+
+# Kompilierte .exe nicht mitverteilen (loest Antivirus-Fehlalarme aus).
+# Jeder kann sie bei Bedarf lokal selbst bauen - siehe README.
+*.exe
