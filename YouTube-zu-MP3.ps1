@@ -38,127 +38,210 @@ $defaultOut = Join-Path ([Environment]::GetFolderPath('MyMusic')) 'Radio-Musik'
 $script:busy  = $false
 $script:queue = New-Object System.Collections.Queue
 
+# ---------------------------------------------------------------- Farben / Stil
+$cBg      = [Drawing.Color]::FromArgb(24, 24, 28)
+$cHeader  = [Drawing.Color]::FromArgb(32, 32, 40)
+$cInput   = [Drawing.Color]::FromArgb(44, 44, 54)
+$cText    = [Drawing.Color]::FromArgb(236, 236, 240)
+$cSub     = [Drawing.Color]::FromArgb(152, 154, 164)
+$cAccent  = [Drawing.Color]::FromArgb(229, 48, 45)
+$cAccentH = [Drawing.Color]::FromArgb(242, 72, 68)
+$cBtn     = [Drawing.Color]::FromArgb(54, 54, 64)
+$cBtnH    = [Drawing.Color]::FromArgb(72, 72, 86)
+$cLog     = [Drawing.Color]::FromArgb(16, 16, 20)
+
+function Style-Button($b, $bg, $bgHover, $fg) {
+    $b.FlatStyle = 'Flat'
+    $b.FlatAppearance.BorderSize = 0
+    $b.BackColor = $bg
+    $b.ForeColor = $fg
+    $b.Cursor = 'Hand'
+    $b.Tag = @{ bg = $bg; hover = $bgHover }
+    $b.Add_MouseEnter({ $this.BackColor = $this.Tag.hover })
+    $b.Add_MouseLeave({ $this.BackColor = $this.Tag.bg })
+}
+
 # ---------------------------------------------------------------- Fenster
 $form = New-Object Windows.Forms.Form
 $form.Text = 'YouTube MP3 Downloader'
-$form.Size = New-Object Drawing.Size(640, 560)
+$form.Size = New-Object Drawing.Size(694, 660)
 $form.StartPosition = 'CenterScreen'
-$form.Font = New-Object Drawing.Font('Segoe UI', 9)
-$form.MinimumSize = New-Object Drawing.Size(560, 480)
+$form.Font = New-Object Drawing.Font('Segoe UI', 9.5)
+$form.MinimumSize = New-Object Drawing.Size(600, 540)
+$form.BackColor = $cBg
+$form.ForeColor = $cText
 
-# Zielordner
-$lblO = New-Object Windows.Forms.Label
-$lblO.Text = 'Zielordner:'
-$lblO.Location = New-Object Drawing.Point(15, 15)
-$lblO.AutoSize = $true
-$form.Controls.Add($lblO)
+# --- Header mit Vertrauens-Hinweis ---
+$header = New-Object Windows.Forms.Panel
+$header.Dock = 'Top'
+$header.Height = 68
+$header.BackColor = $cHeader
+$form.Controls.Add($header)
 
-$txtOut = New-Object Windows.Forms.TextBox
-$txtOut.Location = New-Object Drawing.Point(85, 12)
-$txtOut.Size = New-Object Drawing.Size(345, 24)
-$txtOut.Text = $defaultOut
-$txtOut.Anchor = 'Top,Left,Right'
-$form.Controls.Add($txtOut)
+$headAccent = New-Object Windows.Forms.Panel
+$headAccent.Dock = 'Bottom'
+$headAccent.Height = 3
+$headAccent.BackColor = $cAccent
+$header.Controls.Add($headAccent)
 
-$btnBrowse = New-Object Windows.Forms.Button
-$btnBrowse.Text = 'Durchsuchen'
-$btnBrowse.Location = New-Object Drawing.Point(438, 11)
-$btnBrowse.Size = New-Object Drawing.Size(90, 25)
-$btnBrowse.Anchor = 'Top,Right'
-$form.Controls.Add($btnBrowse)
+$lblTitle = New-Object Windows.Forms.Label
+$lblTitle.Text = 'YouTube  ->  MP3'
+$lblTitle.Font = New-Object Drawing.Font('Segoe UI Semibold', 16, [Drawing.FontStyle]::Bold)
+$lblTitle.ForeColor = $cText
+$lblTitle.Location = New-Object Drawing.Point(18, 9)
+$lblTitle.AutoSize = $true
+$header.Controls.Add($lblTitle)
 
-$btnFolder = New-Object Windows.Forms.Button
-$btnFolder.Text = 'Oeffnen'
-$btnFolder.Location = New-Object Drawing.Point(533, 11)
-$btnFolder.Size = New-Object Drawing.Size(77, 25)
-$btnFolder.Anchor = 'Top,Right'
-$form.Controls.Add($btnFolder)
+$lblSub = New-Object Windows.Forms.Label
+$lblSub.Text = 'Laeuft lokal auf deinem PC  -  Open Source (yt-dlp + ffmpeg)  -  keine Anmeldung, keine Datensammlung'
+$lblSub.ForeColor = $cSub
+$lblSub.Font = New-Object Drawing.Font('Segoe UI', 8.5)
+$lblSub.Location = New-Object Drawing.Point(20, 42)
+$lblSub.AutoSize = $true
+$header.Controls.Add($lblSub)
 
-# Optionen
+# --- 1. Link-Eingabe (prominent) ---
+$lblL = New-Object Windows.Forms.Label
+$lblL.Text = '1.  YouTube-Link einfuegen'
+$lblL.Font = New-Object Drawing.Font('Segoe UI Semibold', 10)
+$lblL.ForeColor = $cText
+$lblL.Location = New-Object Drawing.Point(20, 84)
+$lblL.AutoSize = $true
+$form.Controls.Add($lblL)
+
+$txtUrl = New-Object Windows.Forms.TextBox
+$txtUrl.Location = New-Object Drawing.Point(20, 110)
+$txtUrl.Size = New-Object Drawing.Size(474, 30)
+$txtUrl.Font = New-Object Drawing.Font('Segoe UI', 11)
+$txtUrl.BackColor = $cInput
+$txtUrl.ForeColor = $cText
+$txtUrl.BorderStyle = 'FixedSingle'
+$txtUrl.Anchor = 'Top,Left,Right'
+$form.Controls.Add($txtUrl)
+
+$btnAdd = New-Object Windows.Forms.Button
+$btnAdd.Text = 'Herunterladen'
+$btnAdd.Location = New-Object Drawing.Point(506, 109)
+$btnAdd.Size = New-Object Drawing.Size(150, 33)
+$btnAdd.Font = New-Object Drawing.Font('Segoe UI Semibold', 10)
+$btnAdd.Anchor = 'Top,Right'
+$form.Controls.Add($btnAdd)
+Style-Button $btnAdd $cAccent $cAccentH ([Drawing.Color]::White)
+
+$hint = New-Object Windows.Forms.Label
+$hint.Text = 'Enter genuegt. Ein Playlist-Link laedt automatisch alle Titel. Weitere Links kannst du nacheinander einwerfen.'
+$hint.ForeColor = $cSub
+$hint.Location = New-Object Drawing.Point(20, 148)
+$hint.Size = New-Object Drawing.Size(636, 18)
+$hint.Anchor = 'Top,Left,Right'
+$form.Controls.Add($hint)
+
+# --- 2. Optionen ---
 $lblQ = New-Object Windows.Forms.Label
-$lblQ.Text = 'Qualitaet:'
-$lblQ.Location = New-Object Drawing.Point(15, 50)
+$lblQ.Text = 'Qualitaet'
+$lblQ.ForeColor = $cSub
+$lblQ.Location = New-Object Drawing.Point(20, 184)
 $lblQ.AutoSize = $true
 $form.Controls.Add($lblQ)
 
 $cmbQ = New-Object Windows.Forms.ComboBox
 $cmbQ.DropDownStyle = 'DropDownList'
-$cmbQ.Location = New-Object Drawing.Point(85, 46)
-$cmbQ.Size = New-Object Drawing.Size(120, 24)
+$cmbQ.FlatStyle = 'Flat'
+$cmbQ.BackColor = $cInput
+$cmbQ.ForeColor = $cText
+$cmbQ.Location = New-Object Drawing.Point(88, 180)
+$cmbQ.Size = New-Object Drawing.Size(110, 24)
 [void]$cmbQ.Items.AddRange(@('Beste', '320 kbps', '256 kbps', '192 kbps', '128 kbps'))
 $cmbQ.SelectedIndex = 1
 $form.Controls.Add($cmbQ)
 
 $chkPlaylist = New-Object Windows.Forms.CheckBox
 $chkPlaylist.Text = 'Ganze Playlist'
-$chkPlaylist.Location = New-Object Drawing.Point(225, 48)
+$chkPlaylist.ForeColor = $cText
+$chkPlaylist.FlatStyle = 'Flat'
+$chkPlaylist.Location = New-Object Drawing.Point(214, 182)
 $chkPlaylist.AutoSize = $true
 $form.Controls.Add($chkPlaylist)
 
 $chkThumb = New-Object Windows.Forms.CheckBox
 $chkThumb.Text = 'Cover + Titel einbetten'
+$chkThumb.ForeColor = $cText
+$chkThumb.FlatStyle = 'Flat'
 $chkThumb.Checked = $true
-$chkThumb.Location = New-Object Drawing.Point(345, 48)
+$chkThumb.Location = New-Object Drawing.Point(326, 182)
 $chkThumb.AutoSize = $true
 $form.Controls.Add($chkThumb)
 
 $btnUpdate = New-Object Windows.Forms.Button
 $btnUpdate.Text = 'yt-dlp aktualisieren'
-$btnUpdate.Location = New-Object Drawing.Point(498, 44)
-$btnUpdate.Size = New-Object Drawing.Size(112, 26)
+$btnUpdate.Location = New-Object Drawing.Point(506, 180)
+$btnUpdate.Size = New-Object Drawing.Size(150, 27)
 $btnUpdate.Anchor = 'Top,Right'
 $form.Controls.Add($btnUpdate)
+Style-Button $btnUpdate $cBtn $cBtnH $cText
 
-# Link-Eingabe
-$lblL = New-Object Windows.Forms.Label
-$lblL.Text = 'YouTube-Link:'
-$lblL.Location = New-Object Drawing.Point(15, 86)
-$lblL.AutoSize = $true
-$form.Controls.Add($lblL)
+# --- 3. Zielordner ---
+$lblO = New-Object Windows.Forms.Label
+$lblO.Text = 'Ordner'
+$lblO.ForeColor = $cSub
+$lblO.Location = New-Object Drawing.Point(20, 222)
+$lblO.AutoSize = $true
+$form.Controls.Add($lblO)
 
-$txtUrl = New-Object Windows.Forms.TextBox
-$txtUrl.Location = New-Object Drawing.Point(15, 108)
-$txtUrl.Size = New-Object Drawing.Size(475, 26)
-$txtUrl.Font = New-Object Drawing.Font('Segoe UI', 10)
-$txtUrl.Anchor = 'Top,Left,Right'
-$form.Controls.Add($txtUrl)
+$txtOut = New-Object Windows.Forms.TextBox
+$txtOut.Location = New-Object Drawing.Point(88, 218)
+$txtOut.Size = New-Object Drawing.Size(366, 24)
+$txtOut.Text = $defaultOut
+$txtOut.BackColor = $cInput
+$txtOut.ForeColor = $cText
+$txtOut.BorderStyle = 'FixedSingle'
+$txtOut.Anchor = 'Top,Left,Right'
+$form.Controls.Add($txtOut)
 
-$btnAdd = New-Object Windows.Forms.Button
-$btnAdd.Text = 'Herunterladen'
-$btnAdd.Location = New-Object Drawing.Point(498, 106)
-$btnAdd.Size = New-Object Drawing.Size(112, 30)
-$btnAdd.Anchor = 'Top,Right'
-$btnAdd.BackColor = [Drawing.Color]::FromArgb(46, 125, 50)
-$btnAdd.ForeColor = [Drawing.Color]::White
-$btnAdd.FlatStyle = 'Flat'
-$form.Controls.Add($btnAdd)
+$btnBrowse = New-Object Windows.Forms.Button
+$btnBrowse.Text = 'Durchsuchen'
+$btnBrowse.Location = New-Object Drawing.Point(464, 217)
+$btnBrowse.Size = New-Object Drawing.Size(98, 26)
+$btnBrowse.Anchor = 'Top,Right'
+$form.Controls.Add($btnBrowse)
+Style-Button $btnBrowse $cBtn $cBtnH $cText
 
-$hint = New-Object Windows.Forms.Label
-$hint.Text = 'Tipp: Enter laedt sofort. Playlist-Link = automatisch alle Titel. Weitere Links kannst du nachlegen.'
-$hint.ForeColor = [Drawing.Color]::Gray
-$hint.Location = New-Object Drawing.Point(15, 140)
-$hint.Size = New-Object Drawing.Size(595, 18)
-$hint.Anchor = 'Top,Left,Right'
-$form.Controls.Add($hint)
+$btnFolder = New-Object Windows.Forms.Button
+$btnFolder.Text = 'Oeffnen'
+$btnFolder.Location = New-Object Drawing.Point(568, 217)
+$btnFolder.Size = New-Object Drawing.Size(88, 26)
+$btnFolder.Anchor = 'Top,Right'
+$form.Controls.Add($btnFolder)
+Style-Button $btnFolder $cBtn $cBtnH $cText
 
-# Status
+# --- Status ---
 $lblStatus = New-Object Windows.Forms.Label
 $lblStatus.Text = 'Bereit.'
-$lblStatus.Location = New-Object Drawing.Point(15, 165)
-$lblStatus.Size = New-Object Drawing.Size(595, 20)
+$lblStatus.Font = New-Object Drawing.Font('Segoe UI Semibold', 9)
+$lblStatus.ForeColor = $cText
+$lblStatus.Location = New-Object Drawing.Point(20, 256)
+$lblStatus.Size = New-Object Drawing.Size(636, 20)
 $lblStatus.Anchor = 'Top,Left,Right'
 $form.Controls.Add($lblStatus)
 
-# Log-Ausgabe
+# --- Protokoll / Log ---
+$lblLog = New-Object Windows.Forms.Label
+$lblLog.Text = 'Protokoll'
+$lblLog.ForeColor = $cSub
+$lblLog.Location = New-Object Drawing.Point(20, 284)
+$lblLog.AutoSize = $true
+$form.Controls.Add($lblLog)
+
 $txtLog = New-Object Windows.Forms.TextBox
 $txtLog.Multiline = $true
 $txtLog.ScrollBars = 'Vertical'
 $txtLog.ReadOnly = $true
-$txtLog.BackColor = [Drawing.Color]::Black
+$txtLog.BackColor = $cLog
 $txtLog.ForeColor = [Drawing.Color]::Gainsboro
+$txtLog.BorderStyle = 'FixedSingle'
 $txtLog.Font = New-Object Drawing.Font('Consolas', 8.5)
-$txtLog.Location = New-Object Drawing.Point(15, 190)
-$txtLog.Size = New-Object Drawing.Size(595, 320)
+$txtLog.Location = New-Object Drawing.Point(20, 304)
+$txtLog.Size = New-Object Drawing.Size(636, 302)
 $txtLog.Anchor = 'Top,Bottom,Left,Right'
 $form.Controls.Add($txtLog)
 

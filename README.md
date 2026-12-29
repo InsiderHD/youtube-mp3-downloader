@@ -36,8 +36,10 @@ Invoke-ps2exe .\YouTube-zu-MP3.ps1 .\YouTube-MP3-Downloader.exe -noConsole -STA 
 
 ## Funktionen
 
+- 🎨 Aufgeräumtes, modernes Dark-Theme – einfach zu bedienen
 - 🎵 YouTube-Link einfügen → **Enter** → MP3 landet direkt im Zielordner
-- 📋 Warteschlange: weitere Links während eines laufenden Downloads nachlegen
+- 📋 Erkennt einen kopierten Link automatisch aus der Zwischenablage – ein Klick genügt
+- 🧰 Warteschlange: weitere Links während eines laufenden Downloads nachlegen
 - 🎚️ Qualität wählbar: Beste / 320 / 256 / 192 / 128 kbps
 - 📀 **Playlists automatisch**: einfach einen Playlist-Link einfügen – alle Titel werden am Stück geladen (Checkbox „Ganze Playlist" erzwingt das auch bei einzelnen Video-Links mit `&list=`)
 - 🖼️ Cover (Vorschaubild) und Titel/Metadaten werden in die MP3 eingebettet
